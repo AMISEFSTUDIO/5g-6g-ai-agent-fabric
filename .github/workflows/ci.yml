@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-and-python-e2e:
+    name: Rust Lint/Test + Python Swarm + Live E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python package
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Rust formatting check
+        run: cargo fmt --all -- --check
+      - name: Rust Clippy check
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run Rust workspace tests
+        run: cargo test --workspace
+      - name: Run Rust terminal demo & benchmark smoke test
+        run: |
+          cargo run -- demo
+          cargo run -- benchmark --ticks 120
+      - name: Run Python unit & live Rust+Python E2E tests
+        run: |
+          PYTHONPATH=python python -m unittest discover -s python/tests -v
+          PYTHONPATH=python python -m agentic_fabric.cli stress-debug --gen 6g

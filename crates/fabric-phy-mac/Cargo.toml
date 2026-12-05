@@ -1,0 +1,16 @@
+[package]
+name = "fabric-phy-mac"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "L1 PHY (5G NR mmWave & 6G Sub-THz/RIS/Cell-Free MIMO) and L2 MAC PRB/MCS/HARQ engine"
+
+[dependencies]
+fabric-types = { workspace = true }
+rand = { workspace = true }
+
+[lints]
+workspace = true

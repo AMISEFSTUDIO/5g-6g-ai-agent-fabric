@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5G/6G AI Agent Fabric — Live NOC &amp; Auto-Debugger | AMISEF</title>
+  <style>
+    :root {
+      --bg: #080d17;
+      --panel: #0f172a;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --indigo: #818cf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top right, #111c36 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+    .brand h1 { font-size: 1.35rem; letter-spacing: 0.02em; color: #fff; }
+    .brand p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--cyan); color: #fff; transform: translateY(-1px); }
+    button.active-agentic { background: rgba(16,185,129,0.2); border-color: var(--emerald); color: #6ee7b7; }
+    button.active-baseline { background: rgba(245,158,11,0.2); border-color: var(--amber); color: #fcd34d; }
+    button.danger { border-color: rgba(244,63,94,0.5); color: #fda4af; }
+    button.danger:hover { background: rgba(244,63,94,0.18); border-color: var(--rose); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+    .kpi-label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; }
+    .kpi-val { font-size: 1.65rem; font-weight: 700; margin-top: 6px; color: var(--cyan); }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .ok { color: var(--emerald); }
+    .warn { color: var(--amber); }
+    .bad { color: var(--rose); }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+    h2 { font-size: 0.95rem; margin-bottom: 12px; color: #f8fafc; display: flex; justify-content: space-between; }
+    .layers { display: grid; gap: 8px; }
+    .layer-row {
+      display: grid;
+      grid-template-columns: 115px 1fr 110px;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      background: #0b1222;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .badge-ok { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .badge-fault { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.45); }
+    .fault-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .log-box {
+      background: #050912;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      height: 220px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.77rem;
+      line-height: 1.5;
+    }
+    .log-line { margin-bottom: 4px; border-bottom: 1px dashed #172033; padding-bottom: 3px; }
+    footer { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>5G / 6G AI-Agent Cross-Layer Fabric — Live NOC &amp; Auto-Debugger</h1>
+      <p>Dual-Plane Rust Data Engine + Python Multi-Agent Swarm | Nominal 100% Uptime Observatory — by <strong>AMISEF</strong></p>
+    </div>
+    <div class="controls">
+      <span id="gen-pill" class="badge badge-ok">LOADING...</span>
+      <button id="btn-agentic" class="active-agentic" onclick="setMode('agentic_cross_layer')">AI Agents ON (Cross-Layer)</button>
+      <button id="btn-baseline" onclick="setMode('baseline_siloed')">Baseline Siloed (AI OFF)</button>
+      <button onclick="clearFaults()">Clear All Faults</button>
+      <button onclick="rollback()">Rollback Snapshot</button>
+    </div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="card">
+      <div class="kpi-label">Effective Goodput</div>
+      <div id="kpi-goodput" class="kpi-val">-- Mbps</div>
+      <div id="kpi-raw" class="kpi-sub">Raw PHY: -- Mbps</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">E2E Latency / Jitter</div>
+      <div id="kpi-latency" class="kpi-val">-- ms</div>
+      <div id="kpi-jitter" class="kpi-sub">Jitter: -- ms</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Nominal Uptime</div>
+      <div id="kpi-uptime" class="kpi-val ok">100.00%</div>
+      <div id="kpi-outages" class="kpi-sub">Outage ticks: 0 / 0</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Cross-Layer Sync</div>
+      <div id="kpi-sync" class="kpi-val">--%</div>
+      <div id="kpi-coupling" class="kpi-sub">Coupling latency: -- ms</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Packet Delivery &amp; QoE</div>
+      <div id="kpi-pdr" class="kpi-val ok">--%</div>
+      <div id="kpi-mos" class="kpi-sub">QoE MOS: -- / 5.0</div>
+    </div>
+  </section>
+
+  <section class="main-grid">
+    <div class="card">
+      <h2>
+        <span>Cross-Layer Protocol Health (L1 PHY → Core UPF)</span>
+        <span id="tick-badge" style="color:var(--cyan);font-size:0.8rem;">Tick #0</span>
+      </h2>
+      <div class="layers" id="layers-container"></div>
+    </div>
+
+    <div class="card">
+      <h2>Live Fault Injection &amp; Self-Healing Stress Lab</h2>
+      <div class="fault-btns">
+        <button class="danger" onclick="injectFault('sub_thz_beam_blockage')">Sub-THz Blockage</button>
+        <button class="danger" onclick="injectFault('prb_contention_storm')">PRB Contention Storm</button>
+        <button class="danger" onclick="injectFault('rlc_arq_window_stall')">RLC ARQ Stall</button>
+        <button class="danger" onclick="injectFault('pdcp_bufferbloat_overflow')">PDCP Bufferbloat</button>
+        <button class="danger" onclick="injectFault('rrc_handover_ping_pong')">RRC Ping-Pong</button>
+        <button class="danger" onclick="injectFault('mec_backhaul_congestion')">MEC Backhaul Cong.</button>
+        <button class="danger" onclick="injectFault('upf_tunnel_blackhole')">UPF Blackhole</button>
+        <button class="danger" onclick="injectFault('cross_layer_feedback_oscillation')">Cross-Layer Oscillation</button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Active Runtime Faults:</div>
+      <div id="active-faults" style="margin-bottom:12px;font-size:0.82rem;color:#6ee7b7;">None — Healthy</div>
+      <h2>Autonomous Agent &amp; Auto-Debugger Audit Stream</h2>
+      <div id="action-log" class="log-box"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Cross-Layer Semantic Bus Messages (Real-Time Inter-Layer Communication)</h2>
+    <div id="bus-log" class="log-box" style="height:140px;"></div>
+  </section>
+
+  <footer>Copyright (c) 2026 AMISEF · 5G/6G AI Agent Cross-Layer Fabric · MIT License</footer>
+
+  <script>
+    async function postJson(url, body) {
+      await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : '{}'
+      });
+    }
+    const setMode = (mode) => postJson('/api/v1/mode', { mode });
+    const injectFault = (fault_type) => postJson('/api/v1/faults/inject', { fault_type, severity: 1.0 });
+    const clearFaults = () => postJson('/api/v1/faults/clear');
+    const rollback = () => postJson('/api/v1/rollback');
+
+    function render(data) {
+      const k = data.kpis;
+      const l = data.layers;
+      document.getElementById('gen-pill').textContent = `${data.generation.toUpperCase()} · ${data.mode.toUpperCase()}`;
+      document.getElementById('tick-badge').textContent = `Tick #${data.tick}`;
+
+      document.getElementById('btn-agentic').className = data.mode === 'agentic_cross_layer' ? 'active-agentic' : '';
+      document.getElementById('btn-baseline').className = data.mode === 'baseline_siloed' ? 'active-baseline' : '';
+
+      document.getElementById('kpi-goodput').textContent = `${k.effective_goodput_mbps.toFixed(1)} Mbps`;
+      document.getElementById('kpi-raw').textContent = `Delivered: ${k.throughput_mbps.toFixed(1)} Mbps · Semantic: ${data.config.semantic_compression_ratio.toFixed(2)}x`;
+      document.getElementById('kpi-latency').textContent = `${k.e2e_latency_ms.toFixed(2)} ms`;
+      document.getElementById('kpi-latency').className = 'kpi-val ' + (k.e2e_latency_ms < 12 ? 'ok' : k.e2e_latency_ms < 45 ? 'warn' : 'bad');
+      document.getElementById('kpi-jitter').textContent = `Jitter: ${k.jitter_ms.toFixed(2)} ms · Avg MTTR: ${k.avg_mttr_ms.toFixed(1)} ms`;
+
+      document.getElementById('kpi-uptime').textContent = `${k.nominal_uptime_pct.toFixed(3)}%`;
+      document.getElementById('kpi-uptime').className = 'kpi-val ' + (k.nominal_uptime_pct >= 99.9 ? 'ok' : k.nominal_uptime_pct >= 95 ? 'warn' : 'bad');
+      document.getElementById('kpi-outages').textContent = `Outage ticks: ${k.outage_ticks} / ${k.total_ticks}`;
+
+      document.getElementById('kpi-sync').textContent = `${(l.cross_layer_sync_score * 100).toFixed(1)}%`;
+      document.getElementById('kpi-coupling').textContent = `Inter-layer coupling: ${l.cross_layer_coupling_latency_ms.toFixed(2)} ms`;
+
+      document.getElementById('kpi-pdr').textContent = `${(k.packet_delivery_ratio * 100).toFixed(2)}%`;
+      document.getElementById('kpi-mos').textContent = `QoE MOS: ${k.qoe_mos.toFixed(2)} / 5.0`;
+
+      const faultsByLayer = new Set((data.active_faults || []).map(f => f.layer));
+      const rows = [
+        ['L1 PHY', `SINR ${l.phy_sinr_db.toFixed(1)} dB · BLER ${(l.phy_bler*100).toFixed(2)}% · RIS +${l.phy_ris_gain_db.toFixed(1)} dB`, faultsByLayer.has('phy')],
+        ['L2 MAC', `MCS ${l.mac_mcs_index} · PRB ${(l.mac_prb_utilization*100).toFixed(0)}% · URLLC ${(l.mac_urllc_prb_share*100).toFixed(0)}%`, faultsByLayer.has('mac')],
+        ['L2 RLC', `ARQ Window ${(l.rlc_window_utilization*100).toFixed(0)}% · Stall Cycles ${l.rlc_stall_cycles}`, faultsByLayer.has('rlc')],
+        ['L2 PDCP', `Queue ${l.pdcp_queue_depth_pkts.toFixed(0)} pkts · Split ${l.pdcp_split_active ? 'ON' : 'OFF'}`, faultsByLayer.has('pdcp')],
+        ['L3 RRC', `HO Rate ${l.rrc_handover_rate.toFixed(2)} · Ping-Pong ${l.rrc_ping_pong_events}`, faultsByLayer.has('rrc')],
+        ['Transport/MEC', `MEC Offload ${(l.mec_offload_ratio*100).toFixed(0)}% · Backhaul ${(l.mec_backhaul_load*100).toFixed(0)}%`, faultsByLayer.has('transport_mec')],
+        ['Core UPF', `Primary ${l.upf_primary_healthy ? 'UP' : 'BLACKHOLE'} · Standby ${l.upf_standby_active ? 'ACTIVE' : 'READY'}`, faultsByLayer.has('core_upf')],
+      ];
+      document.getElementById('layers-container').innerHTML = rows.map(([name, info, hasFault]) => `
+        <div class="layer-row">
+          <strong>${name}</strong>
+          <span style="color:var(--muted)">${info}</span>
+          <span class="badge ${hasFault ? 'badge-fault' : 'badge-ok'}">${hasFault ? 'FAULT' : 'OPTIMAL'}</span>
+        </div>
+      `).join('');
+
+      const faultEl = document.getElementById('active-faults');
+      if (!data.active_faults || data.active_faults.length === 0) {
+        faultEl.innerHTML = '<span class="ok">None — All 7 Layers Healthy</span>';
+      } else {
+        faultEl.innerHTML = data.active_faults.map(f =>
+          `<span class="badge badge-fault" style="margin:2px;">${f.fault_type} (${f.reflex_mitigated ? 'Tier-0 Protected' : 'UNMITIGATED'})</span>`
+        ).join(' ');
+      }
+
+      document.getElementById('action-log').innerHTML = (data.recent_actions || []).map(a =>
+        `<div class="log-line">[T${a.tick}] <strong>${a.tier}</strong> · <span style="color:var(--cyan)">${a.agent_id}</span> → ${a.action_summary} <span style="color:var(--muted)">(${a.reason})</span></div>`
+      ).join('') || '<div style="color:var(--muted)">Waiting for AI Agent actions...</div>';
+
+      document.getElementById('bus-log').innerHTML = (data.recent_cross_layer_msgs || []).map(m =>
+        `<div class="log-line">[T${m.tick}] <strong>${m.source}</strong> → <strong>${m.target}</strong> : <span style="color:var(--indigo)">${m.signal_name}</span> (urgency=${m.urgency.toFixed(2)}, val=${m.payload_value.toFixed(2)})</div>`
+      ).join('') || '<div style="color:var(--muted)">Siloed mode or idle bus...</div>';
+    }
+
+    const sse = new EventSource('/api/v1/stream');
+    sse.onmessage = (ev) => {
+      try { render(JSON.parse(ev.data)); } catch (_) {}
+    };
+  </script>
+</body>
+</html>

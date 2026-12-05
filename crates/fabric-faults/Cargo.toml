@@ -1,0 +1,15 @@
+[package]
+name = "fabric-faults"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Live fault injection, Tier-0 sub-ms ReflexGuard, MTTR tracking, and atomic config rollback for 5G/6G networks"
+
+[dependencies]
+fabric-types = { workspace = true }
+
+[lints]
+workspace = true

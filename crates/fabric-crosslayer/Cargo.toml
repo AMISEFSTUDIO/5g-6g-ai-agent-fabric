@@ -1,0 +1,16 @@
+[package]
+name = "fabric-crosslayer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "RLC/PDCP/RRC/Transport-MEC/Core-UPF stack and Cross-Layer Semantic Bus for 5G/6G AI coordination"
+
+[dependencies]
+fabric-types = { workspace = true }
+fabric-phy-mac = { workspace = true }
+
+[lints]
+workspace = true

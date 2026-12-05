@@ -1,0 +1,24 @@
+# 5G NR URLLC + eMBB Cross-Layer AI Profile
+# Copyright (c) 2026 AMISEF <amisef.studio@gmail.com>
+
+profile:
+  name: 5g-nr-urllc-crosslayer
+  generation: five_g
+  carrier_bandwidth_mhz: 200.0
+  mimo_layers: 4
+  slot_duration_ms: 0.50
+
+ai_control_plane:
+  linucb_alpha: 0.35
+  canary_window_ticks: 3
+  target_cross_layer_sync: 0.96
+  urllc_prb_floor: 0.30
+  make_before_break: true
+  dual_cast_redundancy: true
+
+safety_guardrails:
+  min_sinr_for_positive_mcs_db: 8.0
+  max_mcs_offset: 4
+  min_urllc_prb_share: 0.15
+  outage_pdr_floor: 0.88
+  outage_latency_ceiling_ms: 90.0
